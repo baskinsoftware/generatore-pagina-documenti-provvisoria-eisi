@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 5.0 - 2026-10-15 18-12-56 -->
+<!-- Generatore_Pagina_Documenti_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 6.0 - 2026-11-04 10-43-55 -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generatore Area Download EISI</title>
+<title>Generatore Pagina Documenti EISI</title>
 <style>
 :root {
     --bg: #f4f4f2; --panel: #ffffff; --text: #222222; --muted: #6b6b6b; --line: #dcdcd8;
@@ -57,7 +57,7 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
 </head>
 <body>
 <main>
-<h1>Generatore blocco HTML &mdash; Area Download EISI</h1>
+<h1>Generatore Pagina Documenti EISI</h1>
 <p class="lead">Carica il CSV dei documenti (colonne <i>Categoria, Documento, Link vecchio, Link nuovo</i>): il codice si genera da solo. Premi <b>Copia codice</b> e incollalo nel blocco HTML puro di Fusion Builder. Funziona anche aprendo questo file da disco, senza connessione (le icone delle card si vedranno poi sul sito).</p>
 
 <section class="panel">
@@ -116,7 +116,7 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
 </main>
 
 <script>
-/* Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 5.0 - 2026-10-15 18-12-56 */
+/* Generatore_Pagina_Documenti_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 6.0 - 2026-11-04 10-43-55 */
 (function () {
     'use strict';
 
@@ -616,7 +616,7 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
 
     dlBtn.addEventListener('click', function () {
         var st = lsGet(), v = st.version || 1;
-        var name = 'Blocco_Area_Download_EISI_v' + v + '_' + romeStamp() + '.html';
+        var name = 'Blocco_Pagina_Documenti_EISI_v' + v + '_' + romeStamp() + '.html';
         var blob = new Blob([out.value], { type: 'text/html;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = name;
