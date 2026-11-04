@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 1.0 - 2026-10-15 09-21-51 -->
+<!-- Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 2.0 - 2026-10-15 09-28-42 -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -45,6 +45,11 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .muted { color: var(--muted); }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 8px; }
 .stats b { font-size: 1.15rem; }
+.pv-wrap { background: repeating-conic-gradient(rgba(128,128,128,0.10) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; resize: vertical; height: 760px; min-height: 240px; }
+#preview { display: block; margin: 0 auto; width: 100%; height: 100%; border: 0; background: #ffffff; box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border-radius: 0; background: transparent; color: var(--text); padding: 7px 14px; font-weight: 500; }
+.seg button.on { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 ul#warnings { list-style: none; margin: 8px 0 0; padding: 0; }
 ul#warnings li { margin: 6px 0; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--warn-line); background: var(--warn-bg); font-size: 0.92rem; }
 ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
@@ -95,10 +100,23 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
     </div>
     <textarea id="out" rows="22" readonly spellcheck="false" placeholder="Il codice comparir&agrave; qui."></textarea>
 </section>
+
+<section class="panel">
+    <h2>4. Anteprima</h2>
+    <div class="bar">
+        <span class="seg" id="pvSize" role="group" aria-label="Larghezza anteprima">
+            <button type="button" data-w="100%" class="on">Desktop</button>
+            <button type="button" data-w="768px">Tablet</button>
+            <button type="button" data-w="375px">Smartphone</button>
+        </span>
+        <span class="hint">Indicativa: font e colori dei link dipendono dal tema Avada; le icone si vedono solo con connessione a internet. I pulsanti Correnti/Archivio e i link dell'indice funzionano.</span>
+    </div>
+    <div class="pv-wrap"><iframe id="preview" title="Anteprima del blocco" sandbox="allow-scripts"></iframe></div>
+</section>
 </main>
 
 <script>
-/* Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 1.0 - 2026-10-15 09-21-51 */
+/* Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 2.0 - 2026-10-15 09-28-42 */
 (function () {
     'use strict';
 
@@ -456,7 +474,8 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
     var csvText = $('csvText'), out = $('out'), summary = $('summary'), warnings = $('warnings'),
         copyBtn = $('copyBtn'), dlBtn = $('dlBtn'), status = $('status'), fileInfo = $('fileInfo'),
         repl = $('repl'), footnote = $('footnote'), iconBase = $('iconBase'),
-        optTabs = $('optTabs'), optTodo = $('optTodo'), drop = $('drop'), fileInput = $('file');
+        optTabs = $('optTabs'), optTodo = $('optTodo'), drop = $('drop'), fileInput = $('file'),
+        preview = $('preview'), pvSize = $('pvSize');
     var LS = 'eisiAreaDownloadGen.v1';
 
     function lsGet() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } }
@@ -473,16 +492,33 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
         if (msg) { setTimeout(function () { if (status.textContent === msg) { status.textContent = ''; } }, 3500); }
     }
 
+    function updatePreview(html) {
+        var page = '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+            '<style>html{scroll-behavior:smooth}body{margin:0;padding:16px 20px;background:#fff;color:#333;font:15px/1.6 "Helvetica Neue",Arial,sans-serif}' +
+            'h2{font-size:1.6em;font-weight:600;margin-bottom:.6em}a{color:#333}</style></head><body>' +
+            (html || '<p style="color:#888">Carica un CSV per vedere l\'anteprima.</p>') +
+            // in un iframe srcdoc i link #ancora puntano alla pagina padre: li gestiamo a mano
+            '<scr' + 'ipt>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\\"#\\"]");if(!a)return;e.preventDefault();var t=document.getElementById(a.getAttribute("href").slice(1));if(t)t.scrollIntoView({behavior:"smooth"});});</scr' + 'ipt></body></html>';
+        preview.srcdoc = page;
+    }
+    pvSize.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) { return; }
+        Array.prototype.forEach.call(pvSize.children, function (x) { x.classList.toggle('on', x === b); });
+        preview.style.width = b.getAttribute('data-w');
+    });
+
     function render() {
         var o = currentOpts();
         lsSet({ repl: repl.value, footnote: footnote.value, iconBase: iconBase.value, tabs: optTabs.checked, todo: optTodo.checked, version: (lsGet().version || 1) });
         if (!csvText.value.trim()) {
-            out.value = ''; copyBtn.disabled = dlBtn.disabled = true;
+            out.value = ''; copyBtn.disabled = dlBtn.disabled = true; updatePreview('');
             summary.textContent = 'Carica un CSV per iniziare.'; warnings.innerHTML = '';
             return;
         }
         var res = generate(csvText.value, o), s = res.model.stats;
         out.value = res.html;
+        updatePreview(res.html);
         copyBtn.disabled = dlBtn.disabled = !res.html;
         if (!res.html) {
             summary.textContent = 'Nessuna categoria trovata nel CSV: controlla che ci siano le colonne Categoria, Documento, Link vecchio, Link nuovo.';
