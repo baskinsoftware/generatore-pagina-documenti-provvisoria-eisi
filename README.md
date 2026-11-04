@@ -1,12 +1,12 @@
 # Generatore_Pagina_Documenti_EISI
 
-*Release 6.0 — Daniele Lolli (UncleDan) feat. Claude AI — 2026-11-04*
+*Release 7.0 — Daniele Lolli (UncleDan) feat. Claude AI — 2026-11-04*
 
 Programma HTML in un unico file, senza installazione e senza connessione (si apre con un doppio clic nel browser). Legge un CSV con l'elenco dei documenti e genera il blocco HTML da incollare nella pagina Area Download di eisi.it (WordPress, tema Avada).
 
 ## Come si usa
 
-1. Apri `Generatore_Pagina_Documenti_EISI_v…html` nel browser.
+1. Apri `Generatore_Pagina_Documenti_EISI.html` nel browser.
 2. Trascina il file CSV nell'area indicata (oppure scegli il file, oppure incolla il contenuto nella casella apposita).
 3. Il codice si genera da solo. Controlla riepilogo, avvisi e anteprima.
 4. Premi **Copia codice** e incollalo in un blocco **HTML puro** di Fusion Builder. In alternativa, **Scarica .html**.
@@ -47,4 +47,4 @@ Il riepilogo segnala, tra l'altro: link nuovo identico per più documenti, link 
 
 - L'anteprima è indicativa: font e colori dei link dipendono dal tema Avada.
 - Le icone dei file si vedono solo online (sono caricate da eisi.it).
-- I pulsanti e lo stile delle schede sono definiti nel blocco, con selettori limitati all'elemento `#eisi-area-download`, per non interferire con il tema.
+- I pulsanti e lo stile delle schede sono definiti nel blocco, con selettori limitati all'elemento `#eisi-pagina-documenti`, per non interferire con il tema.
