@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 2.0 - 2026-10-15 09-28-42 -->
+<!-- Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 3.0 - 2026-10-15 18-05-53 -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -116,7 +116,7 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
 </main>
 
 <script>
-/* Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 2.0 - 2026-10-15 09-28-42 */
+/* Generatore_Area_Download_EISI by Daniele Lolli (UncleDan) feat. Claude AI - Release 3.0 - 2026-10-15 18-05-53 */
 (function () {
     'use strict';
 
@@ -230,6 +230,10 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
             .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sezione';
     }
 
+    var PAGE_EXT = ['html', 'htm', 'php', 'asp', 'aspx'];
+    // pagina web: né YouTube né file (nessuna estensione, oppure .html/.php ecc.), es. https://eisi.it/societa/#toc_Infortuni
+    function isPage(url) { var e = extOf(url); return e === '' || PAGE_EXT.indexOf(e) >= 0; }
+
     function isVideo(url) { return /^https?:\/\/(www\.|m\.)?(youtu\.be|youtube\.com)\//i.test(url); }
 
     function extOf(url) {
@@ -326,7 +330,7 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
                 warnings.push({ lvl: 'err', msg: '«' + title + '»: il "Link nuovo" non è un indirizzo web valido (' + newU + ') e non è stato usato.' });
                 newU = '';
             }
-            var kind = !newU ? 'missing' : (isVideo(newU) ? 'video' : 'file');
+            var kind = !newU ? 'missing' : (isVideo(newU) ? 'video' : (isPage(newU) ? 'page' : 'file'));
             if (kind === 'missing' && oldU) {
                 warnings.push({ lvl: 'warn', msg: '«' + title + '»: c\'è il link vecchio ma manca il link nuovo, la voce resta senza documento.' });
             }
@@ -348,13 +352,13 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
         });
 
         // controlli sui link
-        var byUrl = {}, stats = { cats: cats.length, docs: 0, files: 0, videos: 0, missing: 0 };
+        var byUrl = {}, stats = { cats: cats.length, docs: 0, files: 0, videos: 0, pages: 0, missing: 0 };
         cats.forEach(function (c) {
             c.docs.forEach(function (d) {
                 stats.docs++;
-                if (d.kind === 'file') { stats.files++; } else if (d.kind === 'video') { stats.videos++; } else { stats.missing++; }
+                if (d.kind === 'file') { stats.files++; } else if (d.kind === 'video') { stats.videos++; } else if (d.kind === 'page') { stats.pages++; } else { stats.missing++; }
                 if (d.newUrl) { (byUrl[d.newUrl] = byUrl[d.newUrl] || []).push(d.title); }
-                if (d.kind === 'file') {
+                if (d.kind === 'file' || d.kind === 'page') {
                     var host = '';
                     try { host = new URL(d.newUrl).hostname; } catch (e) { host = ''; }
                     if (/muvilab|staging/i.test(d.newUrl)) {
@@ -362,11 +366,8 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
                     } else if (host && !/(^|\.)eisi\.it$/i.test(host)) {
                         warnings.push({ lvl: 'warn', msg: '«' + d.title + '»: il link nuovo non è su eisi.it (' + host + ').' });
                     }
-                    if (d.ext && KNOWN_EXT.indexOf(d.ext) < 0) {
+                    if (d.kind === 'file' && d.ext && KNOWN_EXT.indexOf(d.ext) < 0) {
                         warnings.push({ lvl: 'warn', msg: '«' + d.title + '»: estensione .' + d.ext + ' non riconosciuta, uso un\'icona generica.' });
-                    }
-                    if (!d.ext) {
-                        warnings.push({ lvl: 'warn', msg: '«' + d.title + '»: il link non ha un\'estensione riconoscibile, uso un\'icona generica.' });
                     }
                 }
             });
@@ -391,11 +392,24 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
         '                    <line x1="8" y1="18" x2="13" y2="18" stroke="#b6bcc4" stroke-width="1.2"/>\n' +
         '                </svg>\n';
 
+    var PAGE_SVG =
+        '                <svg class="doc-page-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">\n' +
+        '                    <path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#fff4dc" stroke="#e2951f" stroke-width="1.2"/>\n' +
+        '                    <path d="M15 2v5h5" fill="none" stroke="#e2951f" stroke-width="1.2"/>\n' +
+        '                    <line x1="8" y1="12" x2="16" y2="12" stroke="#e2951f" stroke-width="1.2"/>\n' +
+        '                    <line x1="8" y1="15" x2="16" y2="15" stroke="#e2951f" stroke-width="1.2"/>\n' +
+        '                    <line x1="8" y1="18" x2="13" y2="18" stroke="#e2951f" stroke-width="1.2"/>\n' +
+        '                </svg>\n';
+
     function iconImg(base, file) {
         return '            <div class="mr-3 img-48"><img decoding="async" class="wpdm_icon" alt="Icona" width="48" height="48" src="' + escAttr(base + file) + '" /></div>\n';
     }
     function iconGeneric() {
         return '            <div class="mr-3 img-48">\n' + GENERIC_SVG + '            </div>\n';
+    }
+
+    function iconPage() {
+        return '            <div class="mr-3 img-48">\n' + PAGE_SVG + '            </div>\n';
     }
 
     function renderCard(d, opts) {
@@ -416,18 +430,23 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
         }
         var icon;
         if (d.kind === 'video') { icon = iconImg(opts.iconBase, 'mp4.svg'); }
+        else if (d.kind === 'page') { icon = iconPage(); }
         else if (KNOWN_EXT.indexOf(d.ext) >= 0) { icon = iconImg(opts.iconBase, d.ext + '.svg'); }
         else { icon = iconGeneric(); }
-        var meta = d.kind === 'video'
-            ? '<i class="fas fa-link"></i> Video esterno (YouTube)'
-            : '<i class="fas fa-copy"></i> 1 file';
+        var meta;
+        if (d.kind === 'video') { meta = '<i class="fas fa-link"></i> Video esterno (YouTube)'; }
+        else if (d.kind === 'page') {
+            var h = ''; try { h = new URL(d.newUrl).hostname; } catch (e) { h = ''; }
+            meta = '<i class="fas fa-link"></i> ' + (/(^|\.)eisi\.it$/i.test(h) ? 'Pagina del sito' : 'Pagina web esterna');
+        } else { meta = '<i class="fas fa-copy"></i> 1 file'; }
+        var btnLabel = d.kind === 'video' ? 'Guarda' : (d.kind === 'page' ? 'Visita' : 'Download');
         s = head + icon +
             '            <div class="media-body">\n' +
             '                <h3 class="package-title"><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></h3>\n' +
             '                <div class="text-muted text-small">' + meta + '</div>\n' +
             '            </div>\n' +
             '            <div class="ml-3">\n' +
-            '                <a class="btn btn-primary" href="' + u + '" target="_blank" rel="noopener">' + (d.kind === 'video' ? 'Guarda' : 'Download') + '</a>\n' +
+            '                <a class="btn btn-primary" href="' + u + '" target="_blank" rel="noopener">' + btnLabel + '</a>\n' +
             '            </div>\n' + tail;
         return s;
     }
@@ -528,6 +547,7 @@ ul#warnings li.err { border-color: var(--err-line); background: var(--err-bg); }
                 '<span><b>' + s.docs + '</b> documenti</span>' +
                 '<span><b>' + s.files + '</b> con file</span>' +
                 '<span><b>' + s.videos + '</b> video</span>' +
+                (s.pages ? '<span><b>' + s.pages + '</b> pagine</span>' : '') +
                 '<span><b>' + s.missing + '</b> senza link</span></div>' +
                 '<div class="muted">Codice: ' + res.html.split('\n').length + ' righe, ' + Math.round(res.html.length / 1024) + ' KB.</div>';
         }
