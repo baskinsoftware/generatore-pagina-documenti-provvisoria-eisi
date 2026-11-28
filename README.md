@@ -1,12 +1,17 @@
-# Generatore_Pagina_Documenti_EISI
+# Generatore Pagina Documenti EISI
 
-*Release 7.0 — Daniele Lolli (UncleDan) feat. Claude AI — 2026-11-04*
+*Release 26.0b8 — Daniele Lolli (UncleDan) feat. Claude AI — 2026-11-28*
 
 Programma HTML in un unico file, senza installazione e senza connessione (si apre con un doppio clic nel browser). Legge un CSV con l'elenco dei documenti e genera il blocco HTML da incollare nella pagina Area Download di eisi.it (WordPress, tema Avada).
 
+## Versione online
+
+- Versione beta: <https://baskinsoftware.github.io/generatore-pagina-documenti-provvisoria-eisi/beta/>
+- Versione stabile: <https://baskinsoftware.github.io/generatore-pagina-documenti-provvisoria-eisi/> (finché `main` non contiene l'app, porta alla beta)
+
 ## Come si usa
 
-1. Apri `Generatore_Pagina_Documenti_EISI.html` nel browser.
+1. Apri `pwa/Generatore_Pagina_Documenti_EISI.html` nel browser (oppure la versione online, vedi sopra).
 2. Trascina il file CSV nell'area indicata (oppure scegli il file, oppure incolla il contenuto nella casella apposita).
 3. Il codice si genera da solo. Controlla riepilogo, avvisi e anteprima.
 4. Premi **Copia codice** e incollalo in un blocco **HTML puro** di Fusion Builder. In alternativa, **Scarica .html**.
